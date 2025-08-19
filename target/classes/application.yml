@@ -1,4 +1,7 @@
 spring:
+  web:
+    resources:
+      add-mappings: true
   application:
     name: platinumcoin-scaffolder
 server:

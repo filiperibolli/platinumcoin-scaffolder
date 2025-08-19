@@ -24,6 +24,12 @@ public class FreemarkerTemplateRenderer implements TemplateRenderer {
         this.cfg = new Configuration(new Version("2.3.33"));
         this.cfg.setDefaultEncoding("UTF-8");
         this.cfg.setDirectoryForTemplateLoading(this.templatesRoot.toFile());
+
+        // Importante para gerar código/config (computer-language):
+        // Garante que booleans saiam como true/false (sem depender de boolean_format legado).
+        this.cfg.setBooleanFormat("c");
+        // Opcionalmente, números em formato computável:
+        // this.cfg.setNumberFormat("computer");
     }
 
     @Override

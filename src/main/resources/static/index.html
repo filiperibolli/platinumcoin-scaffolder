@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <title>Scaffolder | Geração de Artefatos</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+        :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji"; }
+        body { margin: 0; background: #0b0c10; color: #eaf0f6; }
+        .wrap { max-width: 840px; margin: 40px auto; padding: 24px; background: #11131a; border: 1px solid #1f2330; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+        h1 { margin: 0 0 8px; font-size: 24px; }
+        p.sub { margin: 0 0 24px; color: #9fb3c8; }
+        form { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+        .field { grid-column: span 6; display: flex; flex-direction: column; gap: 6px; }
+        .field.full { grid-column: 1 / -1; }
+        label { font-size: 13px; color: #a8c1d9; }
+        input[type="text"], select {
+          background: #0f1320; color: #eaf0f6; border: 1px solid #2a3346; border-radius: 10px; padding: 10px 12px; outline: none;
+        }
+        input[type="text"]:focus, select:focus { border-color: #3d92ff; box-shadow: 0 0 0 3px rgba(61,146,255,.15); }
+        .row { display: flex; align-items: center; gap: 12px; }
+        .checkbox { display: flex; align-items: center; gap: 8px; }
+        button {
+          background: #3d92ff; color: white; border: none; border-radius: 12px; padding: 12px 16px; font-weight: 600; cursor: pointer;
+        }
+        button[disabled] { opacity: .6; cursor: not-allowed; }
+        .hint { font-size: 12px; color: #8ea6bd; }
+        .error { background: #2a1316; border: 1px solid #7a2a33; color: #f4c2c7; padding: 10px 12px; border-radius: 10px; }
+        .ok { background: #132a1b; border: 1px solid #2a7a44; color: #c2f4d8; padding: 10px 12px; border-radius: 10px; }
+        .footer { margin-top: 16px; display: flex; gap: 12px; align-items: center; }
+        code.k { background: #0f1320; padding: 2px 6px; border-radius: 6px; border: 1px solid #273045; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>Plataforma de Templates</h1>
+    <p class="sub">Gere um projeto padrão e baixe o <strong>ZIP</strong> em um clique.</p>
+
+    <form id="form">
+        <div class="field">
+            <label for="templateId">Template</label>
+            <select id="templateId" name="templateId">
+                <option value="java-clean">java-clean</option>
+            </select>
+            <div class="hint">ID do template (exposto em <code class="k">GET /api/templates</code>).</div>
+        </div>
+
+        <div class="field">
+            <label for="groupId">groupId</label>
+            <input id="groupId" name="groupId" type="text" value="com.platinumcoin" required />
+        </div>
+
+        <div class="field">
+            <label for="artifactId">artifactId</label>
+            <input id="artifactId" name="artifactId" type="text" value="orders-service" required />
+        </div>
+
+        <div class="field">
+            <label for="package">package</label>
+            <input id="package" name="package" type="text" value="com.platinumcoin.orders" required />
+        </div>
+
+        <div class="field">
+            <label for="legacy">legacy</label>
+            <div class="checkbox">
+                <input id="legacy" name="legacy" type="checkbox" />
+                <span class="hint">Se marcado, inclui dependências de compatibilidade (exemplo).</span>
+            </div>
+        </div>
+
+        <div class="field full">
+            <label for="apiBase">API base (opcional)</label>
+            <input id="apiBase" name="apiBase" type="text" placeholder="ex.: http://localhost:8080 (deixe vazio para mesmo host)" />
+            <div class="hint">Se você servir este HTML por <code class="k">src/main/resources/static</code>, deixe vazio.</div>
+        </div>
+
+        <div class="field full">
+            <div class="row">
+                <button id="btn" type="submit">Gerar ZIP</button>
+                <span id="status" class="hint"></span>
+            </div>
+        </div>
+
+        <div class="field full" id="msg" style="display:none"></div>
+    </form>
+
+    <div class="footer">
+        <span class="hint">Dica: o nome do arquivo usa o cabeçalho <code class="k">Content-Disposition</code> se disponível.</span>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('form');
+    const btn = document.getElementById('btn');
+    const statusEl = document.getElementById('status');
+    const msgEl = document.getElementById('msg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMsg();
+
+      const apiBase = (document.getElementById('apiBase').value || '').trim().replace(/\/+$/, '');
+      const templateId = document.getElementById('templateId').value.trim();
+      const groupId = document.getElementById('groupId').value.trim();
+      const artifactId = document.getElementById('artifactId').value.trim();
+      const pkg = document.getElementById('package').value.trim();
+      const legacy = document.getElementById('legacy').checked;
+
+      const url = (apiBase ? apiBase : '') + '/api/scaffold';
+      const payload = {
+        templateId: templateId,
+        values: {
+          groupId: groupId,
+          artifactId: artifactId,
+          package: pkg,
+          legacy: legacy
+        }
+      };
+
+      setLoading(true, 'Gerando artefato...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/octet-stream'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          // Tenta extrair erro como JSON/texto
+          let detail = '';
+          try {
+            const ct = res.headers.get('Content-Type') || '';
+            if (ct.includes('application/json')) {
+              const j = await res.json();
+              detail = JSON.stringify(j);
+            } else {
+              detail = await res.text();
+            }
+          } catch (_) {}
+          throw new Error(`Falha ${res.status} ${res.statusText}` + (detail ? ` — ${detail}` : ''));
+        }
+
+        const blob = await res.blob();
+        const fileName = getFileNameFromDisposition(res.headers.get('Content-Disposition'))
+          || `${templateId}-${artifactId || 'project'}.zip`;
+        downloadBlob(blob, fileName);
+        showOk(`Artefato gerado com sucesso: <strong>${fileName}</strong>`);
+      } catch (err) {
+        showErr(`Erro ao gerar artefato: ${escapeHtml(err.message)}`);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    function setLoading(loading, text = '') {
+      btn.disabled = loading;
+      statusEl.textContent = text;
+    }
+
+    function getFileNameFromDisposition(disposition) {
+      if (!disposition) return null;
+      // filename*=UTF-8''<encoded> OU filename="<name>"
+      const star = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposition);
+      if (star && star[1]) {
+        try { return decodeURIComponent(star[1]); } catch { return star[1]; }
+      }
+      const normal = /filename\s*=\s*"?([^";]+)"?/i.exec(disposition);
+      return normal ? normal[1] : null;
+    }
+
+    function downloadBlob(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName || 'artifact.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function showErr(html) {
+      msgEl.className = 'field full error';
+      msgEl.style.display = 'block';
+      msgEl.innerHTML = html;
+    }
+    function showOk(html) {
+      msgEl.className = 'field full ok';
+      msgEl.style.display = 'block';
+      msgEl.innerHTML = html;
+    }
+    function clearMsg() {
+      msgEl.style.display = 'none';
+      msgEl.textContent = '';
+    }
+    function escapeHtml(s) {
+      return s.replace(/[&<>"'`=\/]/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
+        "'": '&#39;', '`': '&#x60;', '=': '&#x3D;', '/': '&#x2F;'
+      }[c]));
+    }
+</script>
+</body>
+</html>

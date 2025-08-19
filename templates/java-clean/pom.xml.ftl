@@ -18,12 +18,15 @@
       <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-dependencies</artifactId>
-        <version>${spring.boot.version}</version>
+        <version><#noparse>${spring.boot.version}</#noparse></version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
     </dependencies>
   </dependencyManagement>
+
+  <#-- Normaliza 'legacy' sem converter boolean -> string -->
+  <#assign legacyFlag = (legacy??) && ( (legacy?is_boolean && legacy) || (legacy?is_string && legacy?lower_case == 'true') ) >
 
   <dependencies>
     <!-- Inbound Adapter (REST) - pronto para você criar seus controllers -->
@@ -45,7 +48,7 @@
     </dependency>
 
     <!-- Condicional: legado -->
-    <#if legacy?? && legacy?boolean>
+    <#if legacyFlag>
       <dependency>
         <groupId>org.springframework</groupId>
         <artifactId>spring-aspects</artifactId>
