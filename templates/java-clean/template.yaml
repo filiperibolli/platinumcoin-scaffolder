@@ -1,0 +1,24 @@
+id: java-clean
+name: Java Clean (mínimo, sem endpoints)
+version: 1.0.0
+description: Projeto Java 17 + Spring Boot 3 com estrutura base de Clean Architecture (sem endpoints gerados)
+parameters:
+  - name: groupId
+    type: string
+    required: true
+    default: com.example
+    help: "ex: com.platinumcoin"
+  - name: artifactId
+    type: string
+    required: true
+    default: demo-service
+  - name: package
+    type: string
+    required: true
+    default: com.example.demo
+    help: "ex: com.platinumcoin.orders"
+  - name: legacy
+    type: boolean
+    required: false
+    default: false
+    help: "Se true, inclui dependências extras de compatibilidade"

@@ -1,0 +1,16 @@
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\application\usecase\GenerateArtifactUseCase.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\application\usecase\ListTemplatesUseCase.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\domain\model\GenerationResult.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\domain\model\Parameter.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\domain\model\TemplateDef.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\domain\ports\TemplateRenderer.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\domain\ports\TemplateRepository.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\infraestructure\adapters\FreemarkerTemplateRenderer.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\infraestructure\adapters\FsTemplateRepository.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\infraestructure\config\BeansConfig.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\interfaces\rest\dto\GenerateRequest.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\interfaces\rest\dto\ParameterDto.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\interfaces\rest\dto\TemplateDto.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\interfaces\rest\exception\GlobalExceptionHandler.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\interfaces\rest\TemplateController.java
+C:\Users\ribol\Desktop\Projetos\platinumcoin-scaffolder\src\main\java\com\platinumcoin\scaffolder\ScaffolderApplication.java

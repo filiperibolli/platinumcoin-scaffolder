@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: platinumcoin-scaffolder
+server:
+  port: 8080
+
+scaffolder:
+  templatesPath: ./templates
